@@ -1,49 +1,35 @@
-export const maxDuration = 60;
 import { NextResponse } from "next/server";
 import { askGeminiJSON } from "@/lib/gemini";
+import { buildPrompt, kstToday, normalizeAnalysis } from "@/lib/analyze";
+import { handle, requireUser, HttpError } from "@/lib/http";
 
-export async function POST(req) {
-  try {
-    const { text } = await req.json();
-    if (!text || !text.trim()) {
-      return NextResponse.json(
-        { error: "텍스트가 비어있어요" },
-        { status: 400 },
-      );
+export const maxDuration = 60;
+
+const ALLOWED = ["image/png", "image/jpeg", "image/webp", "application/pdf"];
+
+export const POST = handle(async (req) => {
+  await requireUser();
+  const body = await req.json();
+  const text = typeof body.text === "string" ? body.text.trim() : "";
+  const file = body.file;
+
+  if (!text && !file) throw new HttpError(400, "공지 텍스트나 이미지/PDF를 넣어주세요");
+  if (file) {
+    if (!ALLOWED.includes(file.mimeType) || typeof file.data !== "string") {
+      throw new HttpError(400, "PNG, JPG, WEBP, PDF 파일만 올릴 수 있어요");
     }
-
-    const today = new Date().toLocaleDateString("sv-SE", {
-      timeZone: "Asia/Seoul",
-    });
-
-    const prompt = `너는 대학생 과제 일정 관리 도우미야.
-오늘 날짜는 ${today} (한국 시간)이야.
-아래 과제 공지에서 정보를 추출하고, 마감일까지 현실적인 단계별 세부 일정을 만들어줘.
-
-반드시 아래 JSON 형식으로만 답해:
-{
-  "title": "과제명",
-  "type": "개인" 또는 "팀플",
-  "dueDate": "YYYY-MM-DDTHH:mm" (공지에 없으면 오늘 기준 7일 뒤 23:59),
-  "submitMethod": "제출 방식/장소 (모르면 빈 문자열)",
-  "subtasks": [
-    { "title": "세부 할 일", "dueDate": "YYYY-MM-DD" }
-  ]
-}
-
-규칙:
-- subtasks는 4~5개, 오늘 이후 ~ 마감일 이내, 날짜 오름차순
-- 마감까지 기간이 짧으면 subtasks를 줄여도 됨
-
-공지:
-${text}`;
-
-    const result = await askGeminiJSON(prompt);
-    return NextResponse.json(result);
-  } catch (e) {
-    return NextResponse.json(
-      { error: String(e.message || e) },
-      { status: 500 },
-    );
+    if (file.data.length > 4_200_000) {
+      throw new HttpError(413, "파일이 너무 커요 (3MB 이하로 올려주세요)");
+    }
   }
-}
+
+  const { ymd, weekday } = kstToday();
+  const prompt = buildPrompt({ today: ymd, weekday, text, hasFile: Boolean(file) });
+  const raw = await askGeminiJSON(prompt, file);
+  const tasks = normalizeAnalysis(raw, ymd);
+
+  if (!tasks.length) {
+    throw new HttpError(422, "과제 정보를 찾지 못했어요. 공지 내용을 더 자세히 넣어주세요");
+  }
+  return NextResponse.json({ tasks });
+});

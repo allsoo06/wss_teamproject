@@ -1,156 +1,198 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { signOut } from "next-auth/react";
+import { api } from "@/lib/client";
+import { CATEGORIES } from "@/lib/constants";
+import { isComplete, progressOf } from "@/lib/risk";
+import AddPanel from "@/components/AddPanel";
+import Briefing from "@/components/Briefing";
+import CalendarView from "@/components/CalendarView";
+import LoginScreen from "@/components/LoginScreen";
+import TaskCard from "@/components/TaskCard";
 
-function dday(due) {
-  const diff = Math.ceil((new Date(due) - new Date()) / 86400000);
-  if (diff < 0) return "마감 지남";
-  if (diff === 0) return "D-Day";
-  return `D-${diff}`;
-}
+const SORTS = {
+  due: "마감 임박순",
+  progress: "진행률 낮은 순",
+  recent: "최근 등록순",
+};
 
 export default function Home() {
-  const [text, setText] = useState("");
-  const [tasks, setTasks] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const [me, setMe] = useState(undefined); // undefined: 로그인 확인 중
+  const [tasks, setTasks] = useState(null); // null: 불러오는 중
   const [error, setError] = useState("");
-
-  async function load() {
-    const res = await fetch("/api/tasks");
-    if (!res.ok)
-      throw new Error("과제 목록을 불러오지 못했어요 (DB 연결 확인)");
-    setTasks(await res.json());
-  }
+  const [view, setView] = useState("list");
+  const [sort, setSort] = useState("due");
+  const [hideDone, setHideDone] = useState(false);
+  const [category, setCategory] = useState("전체");
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/tasks")
-      .then(async (res) => {
-        if (!res.ok)
-          throw new Error("과제 목록을 불러오지 못했어요 (DB 연결 확인)");
-        return res.json();
-      })
-      .then((data) => {
-        if (!cancelled) setTasks(data);
+    api("/api/me")
+      .then((d) => {
+        if (!cancelled) setMe(d);
       })
       .catch((e) => {
-        if (!cancelled) setError(String(e.message || e));
+        if (!cancelled) {
+          setMe({ user: null });
+          setError(String(e.message || e));
+        }
       });
     return () => {
       cancelled = true;
     };
   }, []);
 
-  async function handleAdd() {
-    if (!text.trim()) return;
-    setLoading(true);
-    setError("");
-    try {
-      const aiRes = await fetch("/api/ai/analyze", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text }),
-      });
-      const ai = await aiRes.json();
-      if (!aiRes.ok) throw new Error(ai.error || "AI 분석 실패");
+  const userId = me?.user?.id;
 
-      const saveRes = await fetch("/api/tasks", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(ai),
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    api("/api/tasks")
+      .then((d) => {
+        if (!cancelled) setTasks(d);
+      })
+      .catch((e) => {
+        if (!cancelled) {
+          setTasks([]);
+          setError(String(e.message || e));
+        }
       });
-      if (!saveRes.ok) throw new Error("저장 실패 (DB 연결 확인)");
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
 
-      setText("");
-      await load();
-    } catch (e) {
-      setError(String(e.message || e));
-    } finally {
-      setLoading(false);
-    }
+  function handleChange(updated) {
+    setTasks((prev) => prev.map((t) => (t._id === updated._id ? updated : t)));
   }
 
-  async function toggleSub(id, index, done) {
-    await fetch(`/api/tasks/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ index, done }),
-    });
-    load().catch((e) => setError(String(e.message || e)));
+  function handleRemove(id) {
+    setTasks((prev) => prev.filter((t) => t._id !== id));
   }
 
-  async function removeTask(id) {
-    await fetch(`/api/tasks/${id}`, { method: "DELETE" });
-    load().catch((e) => setError(String(e.message || e)));
+  function handleAdded(added) {
+    setTasks((prev) => [...added, ...prev]);
+  }
+
+  const visible = useMemo(() => {
+    if (!tasks) return [];
+    let list = tasks.filter((t) => (category === "전체" ? true : t.category === category));
+    if (hideDone) list = list.filter((t) => !isComplete(t));
+    const sorted = [...list];
+    if (sort === "due") sorted.sort((a, b) => a.dueDate.localeCompare(b.dueDate));
+    if (sort === "progress") sorted.sort((a, b) => progressOf(a) - progressOf(b));
+    if (sort === "recent") sorted.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+    return sorted;
+  }, [tasks, sort, hideDone, category]);
+
+  if (me === undefined) {
+    return (
+      <main className="wrap">
+        <p className="sub">불러오는 중...</p>
+      </main>
+    );
+  }
+
+  if (!me.user) {
+    return (
+      <main className="wrap">
+        <h1>AI 과제 매니저</h1>
+        <p className="sub">과제 공지를 붙여넣으면 일정이 자동으로 만들어져요</p>
+        {error && <p className="error">{error}</p>}
+        <LoginScreen />
+      </main>
+    );
   }
 
   return (
     <main className="wrap">
-      <h1>AI 과제 매니저</h1>
-      <p className="sub">과제 공지를 붙여넣으면 일정이 자동으로 만들어져요</p>
+      <header className="top">
+        <div>
+          <h1>AI 과제 매니저</h1>
+          <p className="sub">과제 공지를 붙여넣으면 일정이 자동으로 만들어져요</p>
+        </div>
+        <div className="who">
+          <span>{me.user.name}</span>
+          <a className="btn small ghost" href="/api/ics">
+            전체 .ics 내보내기
+          </a>
+          {!me.devMode && (
+            <button type="button" className="btn small ghost" onClick={() => signOut({ callbackUrl: "/" })}>
+              로그아웃
+            </button>
+          )}
+        </div>
+      </header>
 
-      <section className="card">
-        <textarea
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          placeholder="예) 네트워크 보안 분석 보고서 10쪽, 11/30(일) 23:59까지 e-class 제출. 팀 과제 아님."
-          rows={5}
-        />
-        <button onClick={handleAdd} disabled={loading}>
-          {loading ? "AI 분석 중..." : "AI로 일정 등록"}
-        </button>
-        {error && <p className="error">{error}</p>}
-      </section>
+      {me.devMode && (
+        <p className="dev-note">로컬 테스트 모드예요 (구글 로그인 설정 전). 배포 환경에서는 구글 로그인이 필요해요.</p>
+      )}
 
-      <section>
-        {tasks.length === 0 && <p className="sub">등록된 과제가 없어요</p>}
-        {tasks.map((t) => {
-          const doneCount = t.subtasks.filter((s) => s.done).length;
-          const pct = t.subtasks.length
-            ? Math.round((doneCount / t.subtasks.length) * 100)
-            : 0;
-          return (
-            <div className="card" key={t._id}>
-              <div className="row">
-                <div>
-                  <h2>{t.title}</h2>
-                  <p className="sub">
-                    {t.type} · 마감 {t.dueDate?.replace("T", " ")}
-                    {t.submitMethod ? ` · ${t.submitMethod}` : ""}
-                  </p>
-                </div>
-                <span className="badge">{dday(t.dueDate)}</span>
-              </div>
+      <AddPanel onAdded={handleAdded} />
 
-              <div className="bar">
-                <div className="fill" style={{ width: `${pct}%` }} />
-              </div>
-              <p className="sub">진행률 {pct}%</p>
+      {error && (
+        <p className="error" onClick={() => setError("")}>
+          {error} (눌러서 닫기)
+        </p>
+      )}
 
-              <ul>
-                {t.subtasks.map((s, i) => (
-                  <li key={i}>
-                    <label>
-                      <input
-                        type="checkbox"
-                        checked={s.done}
-                        onChange={(e) => toggleSub(t._id, i, e.target.checked)}
-                      />
-                      <span className={s.done ? "done" : ""}>
-                        {s.dueDate} · {s.title}
-                      </span>
-                    </label>
-                  </li>
-                ))}
-              </ul>
+      {tasks === null ? (
+        <p className="sub">과제를 불러오는 중...</p>
+      ) : (
+        <>
+          <Briefing tasks={tasks} meId={me.user.id} />
 
-              <button className="ghost" onClick={() => removeTask(t._id)}>
-                삭제
+          <div className="toolbar">
+            <div className="seg">
+              <button type="button" className={view === "list" ? "on" : ""} onClick={() => setView("list")}>
+                목록
+              </button>
+              <button type="button" className={view === "calendar" ? "on" : ""} onClick={() => setView("calendar")}>
+                캘린더
               </button>
             </div>
-          );
-        })}
-      </section>
+            {view === "list" && (
+              <>
+                <select className="in" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="정렬">
+                  {Object.entries(SORTS).map(([k, label]) => (
+                    <option key={k} value={k}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+                <select className="in" value={category} onChange={(e) => setCategory(e.target.value)} aria-label="유형">
+                  <option>전체</option>
+                  {CATEGORIES.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+                <label className="check">
+                  <input type="checkbox" checked={hideDone} onChange={(e) => setHideDone(e.target.checked)} />
+                  완료한 과제 숨기기
+                </label>
+              </>
+            )}
+          </div>
+
+          {view === "calendar" ? (
+            <CalendarView tasks={tasks} meId={me.user.id} />
+          ) : (
+            <section>
+              {visible.length === 0 && <p className="sub">조건에 맞는 과제가 없어요</p>}
+              {visible.map((t) => (
+                <TaskCard
+                  key={t._id}
+                  task={t}
+                  onChange={handleChange}
+                  onRemove={handleRemove}
+                  onError={setError}
+                />
+              ))}
+            </section>
+          )}
+        </>
+      )}
     </main>
   );
 }
