@@ -1,0 +1,246 @@
+.container {
+  min-height: 100vh;
+  background: #eef1e8;
+  padding: 40px 20px;
+  color: #233f30;
+  font-family: Arial, sans-serif;
+}
+
+.wrapper {
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.back {
+  display: inline-block;
+  color: #58745c;
+  text-decoration: none;
+  font-size: 14px;
+  margin-bottom: 30px;
+  transition: 0.2s;
+}
+
+.back:hover {
+  transform: translateX(-4px);
+}
+
+.header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.header span {
+  font-size: 11px;
+  letter-spacing: 3px;
+  font-weight: 700;
+  color: #78916b;
+}
+
+.header h1 {
+  font-size: 42px;
+  margin: 12px 0;
+  letter-spacing: -2px;
+}
+
+.header p {
+  color: #788574;
+  font-size: 14px;
+}
+
+.timerCard {
+  background: #233f30;
+  border-radius: 28px;
+  padding: 32px;
+  color: white;
+  box-shadow: 0 12px 30px #233f3025;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+  background: #304e3b;
+  padding: 6px;
+  border-radius: 14px;
+}
+
+.tabs button {
+  flex: 1;
+  border: none;
+  background: transparent;
+  color: #b7c7b3;
+  padding: 12px 5px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+.tabs button:hover {
+  background: #45614d;
+}
+
+.tabs button.active {
+  background: #c8d9a8;
+  color: #233f30;
+  font-weight: bold;
+}
+
+.clock {
+  width: 270px;
+  max-width: 100%;
+  position: relative;
+  margin: 30px auto 20px;
+}
+
+.clock svg {
+  display: block;
+  width: 100%;
+}
+
+.progress {
+  transition: stroke-dashoffset 0.8s linear;
+}
+
+.clockText {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.clockText span {
+  color: #c8d9a8;
+  font-size: 12px;
+  letter-spacing: 3px;
+}
+
+.clockText strong {
+  font-size: 60px;
+  font-weight: 600;
+  margin: 8px 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.clockText small {
+  color: #a7bca1;
+  letter-spacing: 2px;
+}
+
+.dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 20px 0 30px;
+}
+
+.dot,
+.completedDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #45614d;
+}
+
+.completedDot {
+  background: #c8d9a8;
+}
+
+.controls {
+  display: flex;
+  gap: 12px;
+}
+
+.controls button {
+  border: none;
+  border-radius: 12px;
+  padding: 15px;
+  cursor: pointer;
+  font-weight: bold;
+  transition: 0.25s;
+}
+
+.controls button:hover {
+  transform: translateY(-3px);
+  filter: brightness(1.08);
+}
+
+.start {
+  flex: 2;
+  background: #c8d9a8;
+  color: #233f30;
+}
+
+.reset {
+  flex: 1;
+  background: #45614d;
+  color: white;
+}
+
+.settings {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+  margin-top: 20px;
+}
+
+.settings select {
+  border: 1px solid #d5dfce;
+  border-radius: 8px;
+  padding: 10px;
+  color: #233f30;
+  background: #f4f7ef;
+}
+
+.statsTitle {
+  font-size: 18px;
+  margin: 28px 0 15px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+.stats > div {
+  background: white;
+  padding: 22px 10px;
+  border-radius: 16px;
+  text-align: center;
+  transition: 0.25s;
+}
+
+.stats > div:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px #233f3015;
+}
+
+.stats span {
+  display: block;
+  color: #788574;
+  font-size: 12px;
+  margin-bottom: 10px;
+}
+
+.stats strong {
+  font-size: 25px;
+  color: #35563c;
+}
+
+@media (max-width: 480px) {
+  .timerCard {
+    padding: 20px;
+  }
+
+  .clockText strong {
+    font-size: 48px;
+  }
+
+  .stats {
+    gap: 6px;
+  }
+}
