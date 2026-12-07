@@ -1,0 +1,612 @@
+/* 뽀모도로 위젯 전용 스타일 (모든 클래스는 pomo- 로 시작해서 기존 스타일과 겹치지 않아요) */
+
+@property --pomo-c1 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #c93f27;
+}
+@property --pomo-c2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #7a0f2d;
+}
+
+.pomo-root {
+  --pomo-c1: #c93f27;
+  --pomo-c2: #7a0f2d;
+  transition: --pomo-c1 0.9s ease, --pomo-c2 0.9s ease;
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  color: #fff;
+  font-family: inherit;
+}
+.pomo-root[data-mode="short"] {
+  --pomo-c1: #0b8577;
+  --pomo-c2: #0b4f5c;
+}
+.pomo-root[data-mode="long"] {
+  --pomo-c1: #3b6fd8;
+  --pomo-c2: #2b2a85;
+}
+.pomo-root button,
+.pomo-root select,
+.pomo-root input {
+  font-family: inherit;
+}
+
+/* ---------- 열고 닫히는 패널 ---------- */
+.pomo-panel {
+  position: relative;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 110px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding: 18px 20px 20px;
+  border-radius: 28px;
+  background: linear-gradient(145deg, var(--pomo-c1), var(--pomo-c2));
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+  transform-origin: bottom right;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(24px) scale(0.92);
+  transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0s linear 0.45s;
+}
+.pomo-panel.open {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0s;
+}
+.pomo-panel::before {
+  content: "";
+  position: absolute;
+  width: 240px;
+  height: 240px;
+  left: -70px;
+  top: -80px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  filter: blur(40px);
+  pointer-events: none;
+  animation: pomo-float 14s ease-in-out infinite;
+}
+.pomo-panel > * {
+  position: relative;
+}
+@keyframes pomo-float {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(60px, 50px) scale(1.2);
+  }
+}
+
+.pomo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.pomo-head h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.pomo-x {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.2s, transform 0.3s;
+}
+.pomo-x:hover {
+  background: rgba(255, 255, 255, 0.3);
+  transform: rotate(90deg);
+}
+.pomo-x svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+/* ---------- 모드 탭 ---------- */
+.pomo-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.2);
+}
+.pomo-ind {
+  position: absolute;
+  left: 5px;
+  top: 5px;
+  bottom: 5px;
+  width: calc((100% - 10px) / 3);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  transform: translateX(calc(var(--i, 0) * 100%));
+  transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pomo-tab {
+  position: relative;
+  z-index: 1;
+  padding: 9px 0;
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.3s, transform 0.2s;
+}
+.pomo-tab:hover,
+.pomo-tab.on {
+  color: #fff;
+}
+.pomo-tab:active {
+  transform: scale(0.94);
+}
+
+/* ---------- 원형 타이머 ---------- */
+.pomo-dial {
+  width: 232px;
+  height: 232px;
+  margin: 20px auto 10px;
+  animation: pomo-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes pomo-in {
+  from {
+    transform: scale(0.93);
+    opacity: 0.4;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.pomo-dial-in {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.pomo-dial-in.pop {
+  animation: pomo-pop 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes pomo-pop {
+  0% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+.pomo-dial-in svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pomo-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.18);
+  stroke-width: 12;
+}
+.pomo-prog {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-dasharray: 816.81;
+  transform: rotate(-90deg);
+  transform-origin: 150px 150px;
+  transition: stroke-dashoffset 0.25s linear;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
+}
+.pomo-knob {
+  transform-origin: 150px 150px;
+  transition: transform 0.25s linear;
+}
+.pomo-knob circle {
+  fill: #fff;
+  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9));
+}
+.pomo-dial-in svg.running {
+  animation: pomo-breathe 3s ease-in-out infinite;
+}
+@keyframes pomo-breathe {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0));
+  }
+  50% {
+    filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.35));
+  }
+}
+.pomo-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+.pomo-time {
+  font-size: 54px;
+  font-weight: 200;
+  letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+}
+.pomo-time.tick {
+  animation: pomo-tick 0.24s ease-out;
+}
+@keyframes pomo-tick {
+  50% {
+    transform: scale(1.04);
+  }
+}
+.pomo-label {
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* ---------- 세션 점 ---------- */
+.pomo-dots {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.pomo-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.25);
+  transition: background 0.4s, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s;
+}
+.pomo-dot.on {
+  background: #fff;
+  transform: scale(1.25);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+}
+
+/* ---------- 과제 선택 ---------- */
+.pomo-task {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.88);
+}
+.pomo-task select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.2);
+  color: #fff;
+  font-size: 14px;
+  outline: none;
+}
+.pomo-task select option {
+  color: #1f2430;
+}
+.pomo-task select:focus {
+  border-color: #fff;
+}
+.pomo-hint {
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* ---------- 버튼 ---------- */
+.pomo-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+.pomo-btn {
+  border: 0;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s, box-shadow 0.3s;
+}
+.pomo-btn:active {
+  transform: scale(0.92);
+}
+.pomo-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+.pomo-btn.round {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+}
+.pomo-btn.round:hover {
+  background: rgba(255, 255, 255, 0.28);
+  transform: translateY(-2px);
+}
+.pomo-btn.main {
+  min-width: 150px;
+  height: 54px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--pomo-c2);
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+}
+.pomo-btn.main:hover {
+  transform: translateY(-3px);
+}
+.pomo-btn.main:active {
+  transform: scale(0.95);
+}
+.pomo-btn.main.running {
+  animation: pomo-pulse 2s ease-in-out infinite;
+}
+@keyframes pomo-pulse {
+  0%,
+  100% {
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22), 0 0 0 0 rgba(255, 255, 255, 0.5);
+  }
+  50% {
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22), 0 0 0 12px rgba(255, 255, 255, 0);
+  }
+}
+.pomo-icon {
+  animation: pomo-icon-in 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes pomo-icon-in {
+  from {
+    transform: scale(0.4) rotate(-40deg);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ---------- 하단 ---------- */
+.pomo-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 18px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.9);
+}
+.pomo-foot b {
+  display: inline-block;
+  font-size: 18px;
+  color: #fff;
+  animation: pomo-count 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+@keyframes pomo-count {
+  from {
+    transform: scale(1.7);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+.pomo-gear {
+  border: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 14px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+}
+.pomo-gear:hover {
+  color: #fff;
+}
+.pomo-gear svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pomo-gear.open svg {
+  transform: rotate(180deg);
+}
+
+/* ---------- 설정 서랍 ---------- */
+.pomo-drawer {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.35s;
+}
+.pomo-drawer.open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.pomo-drawer-in {
+  overflow: hidden;
+}
+.pomo-settings {
+  margin-top: 12px;
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(0, 0, 0, 0.18);
+  display: grid;
+  gap: 12px;
+  font-size: 14px;
+}
+.pomo-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.pomo-row input[type="number"] {
+  width: 70px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  text-align: center;
+  outline: none;
+}
+.pomo-row input[type="number"]:focus {
+  border-color: #fff;
+}
+.pomo-switch {
+  position: relative;
+  width: 46px;
+  height: 26px;
+  flex: none;
+}
+.pomo-switch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.pomo-switch span {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  transition: background 0.3s;
+}
+.pomo-switch span::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.pomo-switch input:checked + span {
+  background: rgba(255, 255, 255, 0.5);
+}
+.pomo-switch input:checked + span::after {
+  transform: translateX(20px);
+}
+
+/* ---------- 접힌 상태의 알약 버튼 ---------- */
+.pomo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 20px 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(145deg, var(--pomo-c1), var(--pomo-c2));
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+}
+.pomo-pill:hover {
+  transform: translateY(-3px);
+}
+.pomo-pill:active {
+  transform: scale(0.95);
+}
+.pomo-pill.running {
+  animation: pomo-pill-pulse 2s ease-in-out infinite;
+}
+@keyframes pomo-pill-pulse {
+  0%,
+  100% {
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), 0 0 0 0 rgba(255, 255, 255, 0.45);
+  }
+  50% {
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), 0 0 0 10px rgba(255, 255, 255, 0);
+  }
+}
+.pomo-mini {
+  width: 30px;
+  height: 30px;
+  transform: rotate(-90deg);
+}
+.pomo-mini-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.25);
+  stroke-width: 4;
+}
+.pomo-mini-prog {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.25s linear;
+}
+.pomo-pill-text {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- 폭죽 ---------- */
+.pomo-confetti {
+  position: fixed;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  pointer-events: none;
+  z-index: 60;
+}
+
+@media (max-width: 480px) {
+  .pomo-root {
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pomo-root *,
+  .pomo-root *::before,
+  .pomo-root *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

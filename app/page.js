@@ -9,6 +9,7 @@ import AddPanel from "@/components/AddPanel";
 import Briefing from "@/components/Briefing";
 import CalendarView from "@/components/CalendarView";
 import LoginScreen from "@/components/LoginScreen";
+import PomodoroWidget from "@/components/PomodoroWidget";
 import TaskCard from "@/components/TaskCard";
 
 const SORTS = {
@@ -193,6 +194,8 @@ export default function Home() {
           )}
         </>
       )}
+
+      <PomodoroWidget tasks={tasks || []} />
     </main>
   );
 }
