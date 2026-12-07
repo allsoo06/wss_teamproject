@@ -45,9 +45,22 @@ export default function Briefing({ tasks, meId }) {
   return (
     <section className="card briefing">
       <h2>오늘의 브리핑</h2>
-      <p className="sub">
-        오늘 마감 과제 <b>{dueToday}개</b> · 7일 안에 끝낼 세부 일정 <b>{weekCount}개</b>
-      </p>
+      <div className="stats">
+        <div className={`stat ${dueToday > 0 ? "hot" : ""}`}>
+          <span className="stat-label">오늘 마감 과제</span>
+          <b className="stat-num">
+            {dueToday}
+            <small>개</small>
+          </b>
+        </div>
+        <div className={`stat ${weekCount > 0 ? "blue" : ""}`}>
+          <span className="stat-label">7일 안에 끝낼 세부 일정</span>
+          <b className="stat-num">
+            {weekCount}
+            <small>개</small>
+          </b>
+        </div>
+      </div>
 
       <h3>오늘 할 일 Top 3</h3>
       {top.length === 0 ? (

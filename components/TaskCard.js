@@ -7,6 +7,8 @@ import { ddayInfo, toYMD } from "@/lib/dates";
 import { analyzeRisk, progressOf } from "@/lib/risk";
 import SubtaskRow from "@/components/SubtaskRow";
 
+const CAT_ICONS = { 보고서: "📝", 코딩: "💻", 발표: "🎤", 시험: "📚", 실습: "🧪", 기타: "📌" };
+
 export default function TaskCard({ task, onChange, onRemove, onError }) {
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState(false);
@@ -121,12 +123,17 @@ export default function TaskCard({ task, onChange, onRemove, onError }) {
         </div>
       ) : (
         <div className="row">
-          <div>
-            <h2>{task.title}</h2>
-            <p className="sub">
-              마감 {task.dueDate.replace("T", " ")}
-              {task.submitMethod ? ` · ${task.submitMethod}` : ""}
-            </p>
+          <div className="head">
+            <span className="cat-ico" data-cat={task.category} aria-hidden="true">
+              {CAT_ICONS[task.category] || "📌"}
+            </span>
+            <div>
+              <h2>{task.title}</h2>
+              <p className="sub">
+                마감 {task.dueDate.replace("T", " ")}
+                {task.submitMethod ? ` · ${task.submitMethod}` : ""}
+              </p>
+            </div>
           </div>
           <span className={`badge dd ${dd.tone}`}>{dd.label}</span>
         </div>
@@ -134,7 +141,9 @@ export default function TaskCard({ task, onChange, onRemove, onError }) {
 
       <div className="chips">
         <span className="chip">{task.type}</span>
-        <span className="chip cat">{task.category}</span>
+        <span className="chip cat" data-cat={task.category}>
+          {task.category}
+        </span>
         <span className="chip" title="난이도">
           난이도 {stars(task.difficulty)}
         </span>

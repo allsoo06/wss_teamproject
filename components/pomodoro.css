@@ -1,20 +1,20 @@
-/* 뽀모도로 위젯 전용 스타일 (모든 클래스는 pomo- 로 시작해서 기존 스타일과 겹치지 않아요) */
+/* 뽀모도로 위젯: 메인 페이지와 같은 토스 스타일 (흰 카드, 단색 포인트, 그라데이션/광택 없음) */
 
-@property --pomo-c1 {
+@property --pomo-accent {
   syntax: "<color>";
   inherits: true;
-  initial-value: #c93f27;
+  initial-value: #3182f6;
 }
-@property --pomo-c2 {
+@property --pomo-tint {
   syntax: "<color>";
   inherits: true;
-  initial-value: #7a0f2d;
+  initial-value: #e8f3ff;
 }
 
 .pomo-root {
-  --pomo-c1: #c93f27;
-  --pomo-c2: #7a0f2d;
-  transition: --pomo-c1 0.9s ease, --pomo-c2 0.9s ease;
+  --pomo-accent: #3182f6;
+  --pomo-tint: #e8f3ff;
+  transition: --pomo-accent 0.5s ease, --pomo-tint 0.5s ease;
   position: fixed;
   right: 20px;
   bottom: 20px;
@@ -23,16 +23,17 @@
   flex-direction: column;
   align-items: flex-end;
   gap: 12px;
-  color: #fff;
+  color: #191f28;
   font-family: inherit;
+  letter-spacing: -0.01em;
 }
 .pomo-root[data-mode="short"] {
-  --pomo-c1: #0b8577;
-  --pomo-c2: #0b4f5c;
+  --pomo-accent: #03b26c;
+  --pomo-tint: #e6f9f0;
 }
 .pomo-root[data-mode="long"] {
-  --pomo-c1: #3b6fd8;
-  --pomo-c2: #2b2a85;
+  --pomo-accent: #8b5cf6;
+  --pomo-tint: #f1ebff;
 }
 .pomo-root button,
 .pomo-root select,
@@ -42,78 +43,54 @@
 
 /* ---------- 열고 닫히는 패널 ---------- */
 .pomo-panel {
-  position: relative;
-  width: 340px;
+  width: 348px;
   max-width: calc(100vw - 32px);
   max-height: calc(100vh - 110px);
   overflow-x: hidden;
   overflow-y: auto;
-  padding: 18px 20px 20px;
+  padding: 22px 22px 24px;
   border-radius: 28px;
-  background: linear-gradient(145deg, var(--pomo-c1), var(--pomo-c2));
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.16);
   transform-origin: bottom right;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(24px) scale(0.92);
-  transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0s linear 0.45s;
+  transform: translateY(24px) scale(0.94);
+  transition: opacity 0.25s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0s linear 0.45s;
 }
 .pomo-panel.open {
   opacity: 1;
   visibility: visible;
   transform: none;
-  transition: opacity 0.3s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0s;
-}
-.pomo-panel::before {
-  content: "";
-  position: absolute;
-  width: 240px;
-  height: 240px;
-  left: -70px;
-  top: -80px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.14);
-  filter: blur(40px);
-  pointer-events: none;
-  animation: pomo-float 14s ease-in-out infinite;
-}
-.pomo-panel > * {
-  position: relative;
-}
-@keyframes pomo-float {
-  0%,
-  100% {
-    transform: translate(0, 0) scale(1);
-  }
-  50% {
-    transform: translate(60px, 50px) scale(1.2);
-  }
+  transition: opacity 0.25s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), visibility 0s;
 }
 
 .pomo-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 .pomo-head h2 {
   margin: 0;
-  font-size: 17px;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 .pomo-x {
-  width: 32px;
-  height: 32px;
+  width: 34px;
+  height: 34px;
   border: 0;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
-  color: #fff;
+  background: #f2f4f6;
+  color: #4e5968;
   cursor: pointer;
   display: grid;
   place-items: center;
   transition: background 0.2s, transform 0.3s;
 }
 .pomo-x:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: #e5e8eb;
   transform: rotate(90deg);
 }
 .pomo-x svg {
@@ -121,28 +98,28 @@
   height: 16px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.4;
+  stroke-width: 2.6;
   stroke-linecap: round;
 }
 
-/* ---------- 모드 탭 ---------- */
+/* ---------- 모드 탭 (메인 페이지의 목록/캘린더 토글과 같은 모양) ---------- */
 .pomo-tabs {
   position: relative;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  padding: 5px;
-  border-radius: 999px;
-  background: rgba(0, 0, 0, 0.2);
+  padding: 4px;
+  border-radius: 12px;
+  background: #e5e8eb;
 }
 .pomo-ind {
   position: absolute;
-  left: 5px;
-  top: 5px;
-  bottom: 5px;
-  width: calc((100% - 10px) / 3);
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.28);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
+  left: 4px;
+  top: 4px;
+  bottom: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
   transform: translateX(calc(var(--i, 0) * 100%));
   transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
@@ -152,30 +129,33 @@
   padding: 9px 0;
   border: 0;
   background: none;
-  color: rgba(255, 255, 255, 0.8);
+  color: #6b7684;
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
-  transition: color 0.3s, transform 0.2s;
+  transition: color 0.25s, transform 0.2s;
 }
-.pomo-tab:hover,
+.pomo-tab:hover {
+  color: #191f28;
+}
 .pomo-tab.on {
-  color: #fff;
+  color: #191f28;
+  font-weight: 700;
 }
 .pomo-tab:active {
-  transform: scale(0.94);
+  transform: scale(0.95);
 }
 
 /* ---------- 원형 타이머 ---------- */
 .pomo-dial {
-  width: 232px;
-  height: 232px;
-  margin: 20px auto 10px;
+  width: 224px;
+  height: 224px;
+  margin: 24px auto 14px;
   animation: pomo-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 @keyframes pomo-in {
   from {
-    transform: scale(0.93);
+    transform: scale(0.94);
     opacity: 0.4;
   }
   to {
@@ -196,7 +176,7 @@
     transform: scale(1);
   }
   30% {
-    transform: scale(1.1);
+    transform: scale(1.08);
   }
   100% {
     transform: scale(1);
@@ -209,19 +189,18 @@
 }
 .pomo-track {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.18);
-  stroke-width: 12;
+  stroke: #f2f4f6;
+  stroke-width: 14;
 }
 .pomo-prog {
   fill: none;
-  stroke: #fff;
-  stroke-width: 12;
+  stroke: var(--pomo-accent);
+  stroke-width: 14;
   stroke-linecap: round;
   stroke-dasharray: 816.81;
   transform: rotate(-90deg);
   transform-origin: 150px 150px;
   transition: stroke-dashoffset 0.25s linear;
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.55));
 }
 .pomo-knob {
   transform-origin: 150px 150px;
@@ -229,19 +208,8 @@
 }
 .pomo-knob circle {
   fill: #fff;
-  filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.9));
-}
-.pomo-dial-in svg.running {
-  animation: pomo-breathe 3s ease-in-out infinite;
-}
-@keyframes pomo-breathe {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 0 rgba(255, 255, 255, 0));
-  }
-  50% {
-    filter: drop-shadow(0 0 16px rgba(255, 255, 255, 0.35));
-  }
+  stroke: var(--pomo-accent);
+  stroke-width: 5;
 }
 .pomo-center {
   position: absolute;
@@ -250,15 +218,15 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 10px;
 }
 .pomo-time {
-  font-size: 54px;
-  font-weight: 200;
-  letter-spacing: 1px;
+  font-size: 52px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.18);
+  color: #191f28;
 }
 .pomo-time.tick {
   animation: pomo-tick 0.24s ease-out;
@@ -269,57 +237,60 @@
   }
 }
 .pomo-label {
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.88);
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--pomo-tint);
+  color: var(--pomo-accent);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 /* ---------- 세션 점 ---------- */
 .pomo-dots {
   display: flex;
   justify-content: center;
-  gap: 10px;
-  margin-bottom: 14px;
+  gap: 8px;
+  margin-bottom: 20px;
 }
 .pomo-dot {
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.25);
-  transition: background 0.4s, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.4s;
+  background: #e5e8eb;
+  transition: background 0.4s, transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .pomo-dot.on {
-  background: #fff;
-  transform: scale(1.25);
-  box-shadow: 0 0 12px rgba(255, 255, 255, 0.8);
+  background: var(--pomo-accent);
+  transform: scale(1.2);
 }
 
 /* ---------- 과제 선택 ---------- */
 .pomo-task {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.88);
+  font-weight: 600;
+  color: #6b7684;
 }
 .pomo-task select {
   width: 100%;
-  padding: 10px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 12px;
-  background: rgba(0, 0, 0, 0.2);
-  color: #fff;
-  font-size: 14px;
+  padding: 13px 14px;
+  border: 0;
+  border-radius: 14px;
+  background: #f2f4f6;
+  color: #191f28;
+  font-size: 15px;
+  font-weight: 500;
   outline: none;
-}
-.pomo-task select option {
-  color: #1f2430;
+  transition: box-shadow 0.2s;
 }
 .pomo-task select:focus {
-  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--pomo-accent);
 }
 .pomo-hint {
-  margin: 8px 0 0;
+  margin: 10px 0 0;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.8);
+  color: #8b95a1;
 }
 
 /* ---------- 버튼 ---------- */
@@ -327,21 +298,20 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 14px;
-  margin-top: 16px;
+  gap: 12px;
+  margin-top: 18px;
 }
 .pomo-btn {
   border: 0;
-  color: #fff;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.3s, box-shadow 0.3s;
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
 }
 .pomo-btn:active {
-  transform: scale(0.92);
+  transform: scale(0.94);
 }
 .pomo-btn svg {
   width: 20px;
@@ -349,31 +319,30 @@
   fill: currentColor;
 }
 .pomo-btn.round {
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
+  width: 50px;
+  height: 50px;
+  border-radius: 16px;
+  background: #f2f4f6;
+  color: #4e5968;
 }
 .pomo-btn.round:hover {
-  background: rgba(255, 255, 255, 0.28);
-  transform: translateY(-2px);
+  background: #e5e8eb;
 }
 .pomo-btn.main {
-  min-width: 150px;
+  flex: 1;
   height: 54px;
-  padding: 0 24px;
-  border-radius: 999px;
-  background: #fff;
-  color: var(--pomo-c2);
+  border-radius: 16px;
+  background: var(--pomo-accent);
+  color: #fff;
   font-size: 16px;
   font-weight: 700;
-  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.5s;
 }
 .pomo-btn.main:hover {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
 }
 .pomo-btn.main:active {
-  transform: scale(0.95);
+  transform: scale(0.96);
 }
 .pomo-btn.main.running {
   animation: pomo-pulse 2s ease-in-out infinite;
@@ -381,10 +350,10 @@
 @keyframes pomo-pulse {
   0%,
   100% {
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22), 0 0 0 0 rgba(255, 255, 255, 0.5);
+    box-shadow: 0 0 0 0 var(--pomo-tint);
   }
   50% {
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22), 0 0 0 12px rgba(255, 255, 255, 0);
+    box-shadow: 0 0 0 8px transparent;
   }
 }
 .pomo-icon {
@@ -406,14 +375,15 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 18px;
+  margin-top: 20px;
   font-size: 14px;
-  color: rgba(255, 255, 255, 0.9);
+  color: #6b7684;
 }
 .pomo-foot b {
   display: inline-block;
   font-size: 18px;
-  color: #fff;
+  font-weight: 800;
+  color: var(--pomo-accent);
   animation: pomo-count 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 @keyframes pomo-count {
@@ -427,8 +397,9 @@
 .pomo-gear {
   border: 0;
   background: none;
-  color: rgba(255, 255, 255, 0.9);
+  color: #6b7684;
   font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -436,7 +407,7 @@
   padding: 4px;
 }
 .pomo-gear:hover {
-  color: #fff;
+  color: #191f28;
 }
 .pomo-gear svg {
   width: 20px;
@@ -463,13 +434,15 @@
   overflow: hidden;
 }
 .pomo-settings {
-  margin-top: 12px;
-  padding: 14px;
+  margin-top: 14px;
+  padding: 16px;
   border-radius: 18px;
-  background: rgba(0, 0, 0, 0.18);
+  background: #f7f8fa;
   display: grid;
-  gap: 12px;
+  gap: 14px;
   font-size: 14px;
+  font-weight: 500;
+  color: #4e5968;
 }
 .pomo-row {
   display: flex;
@@ -479,16 +452,19 @@
 }
 .pomo-row input[type="number"] {
   width: 70px;
-  padding: 7px 8px;
+  padding: 8px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  background: rgba(255, 255, 255, 0.12);
-  color: #fff;
+  border: 0;
+  background: #fff;
+  color: #191f28;
+  font-weight: 600;
   text-align: center;
   outline: none;
+  box-shadow: 0 0 0 1px #e5e8eb;
+  transition: box-shadow 0.2s;
 }
 .pomo-row input[type="number"]:focus {
-  border-color: #fff;
+  box-shadow: 0 0 0 2px var(--pomo-accent);
 }
 .pomo-switch {
   position: relative;
@@ -508,7 +484,7 @@
   position: absolute;
   inset: 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.22);
+  background: #d1d6db;
   transition: background 0.3s;
 }
 .pomo-switch span::after {
@@ -520,10 +496,11 @@
   height: 20px;
   border-radius: 50%;
   background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 .pomo-switch input:checked + span {
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--pomo-accent);
 }
 .pomo-switch input:checked + span::after {
   transform: translateX(20px);
@@ -534,17 +511,17 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  height: 52px;
-  padding: 0 20px 0 12px;
+  height: 54px;
+  padding: 0 22px 0 14px;
   border: 0;
   border-radius: 999px;
-  background: linear-gradient(145deg, var(--pomo-c1), var(--pomo-c2));
+  background: var(--pomo-accent);
   color: #fff;
   font-size: 16px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
-  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.5s;
 }
 .pomo-pill:hover {
   transform: translateY(-3px);
@@ -558,10 +535,10 @@
 @keyframes pomo-pill-pulse {
   0%,
   100% {
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), 0 0 0 0 rgba(255, 255, 255, 0.45);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16), 0 0 0 0 var(--pomo-tint);
   }
   50% {
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28), 0 0 0 10px rgba(255, 255, 255, 0);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16), 0 0 0 10px transparent;
   }
 }
 .pomo-mini {
@@ -571,7 +548,7 @@
 }
 .pomo-mini-track {
   fill: none;
-  stroke: rgba(255, 255, 255, 0.25);
+  stroke: #ffffff59;
   stroke-width: 4;
 }
 .pomo-mini-prog {
@@ -590,7 +567,7 @@
   position: fixed;
   width: 8px;
   height: 14px;
-  border-radius: 2px;
+  border-radius: 3px;
   pointer-events: none;
   z-index: 60;
 }
